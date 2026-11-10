@@ -1,0 +1,43 @@
+ion-segment {
+  --background: transparent;
+  color: #ffffff;
+}
+
+ion-segment-button {
+  --color: #cfcfcf;
+  --color-checked: #111111;
+  --indicator-color: #ffffff;
+  min-width: 110px;
+}
+
+.filtro-etapa {
+  padding: 12px 16px 4px;
+}
+
+.lista {
+  background: transparent;
+}
+
+.emoji {
+  font-size: 30px;
+}
+
+.monto {
+  font-weight: 700;
+  color: #111111;
+  font-size: 16px;
+}
+
+.vacio {
+  text-align: center;
+  color: #6b6b6b;
+  margin-top: 40px;
+}
+
+.derecha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 0;
+}

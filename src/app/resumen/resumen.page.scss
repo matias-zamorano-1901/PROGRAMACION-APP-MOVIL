@@ -1,0 +1,88 @@
+.tarjeta {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.titulo {
+  margin: 18px 0 8px;
+  color: #111111;
+}
+
+.nivel {
+  text-align: center;
+
+  h2 {
+    margin: 4px 0;
+    color: #111111;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #6b6b6b;
+  }
+}
+
+.reina {
+  display: inline-block;
+  font-size: 56px;
+  line-height: 1.1;
+}
+
+.totales {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    font-size: 18px;
+    color: #111111;
+  }
+
+  small {
+    color: #6b6b6b;
+  }
+}
+
+.fila-cat {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+
+  small {
+    color: #6b6b6b;
+  }
+}
+
+ion-progress-bar {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.habitantes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .emoji {
+    font-size: 26px;
+  }
+
+  small {
+    font-size: 11px;
+    color: #6b6b6b;
+  }
+}

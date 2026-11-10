@@ -1,0 +1,100 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nuevo gasto</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Resultado después de guardar -->
+  <div class="resultado" *ngIf="guardado && etapaGuardada">
+    <div class="emoji-grande">{{ etapaGuardada.emoji }}</div>
+    <h2>¡Nació {{ articulo }} {{ etapaGuardada.nombre | lowercase }}!</h2>
+    <p>
+      <strong>{{ guardado.nombre }}</strong><br />
+      {{ guardado.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}
+      <ng-container *ngIf="guardado.cuotas > 1">
+        en {{ guardado.cuotas }} cuotas de {{ guardado.montoCuota | currency:'CLP':'symbol-narrow':'1.0-0' }}
+      </ng-container>
+      <ng-container *ngIf="guardado.cuotas === 1">(al contado)</ng-container>
+    </p>
+    <ion-button expand="block" (click)="registrarOtro()">Registrar otro gasto</ion-button>
+    <ion-button expand="block" fill="outline" (click)="irAlHormiguero()">Ir al hormiguero</ion-button>
+  </div>
+
+  <!-- Formulario -->
+  <div class="formulario" *ngIf="!guardado">
+    <ion-input
+      label="Nombre del gasto"
+      labelPlacement="stacked"
+      fill="outline"
+      placeholder="Ej: Pasaje metro"
+      maxlength="30"
+      [(ngModel)]="nombre"
+    ></ion-input>
+    <small class="error" *ngIf="errores['nombre']">{{ errores['nombre'] }}</small>
+
+    <ion-input
+      class="campo"
+      label="Monto total ($)"
+      labelPlacement="stacked"
+      fill="outline"
+      type="number"
+      inputmode="numeric"
+      placeholder="Ej: 1500"
+      [(ngModel)]="monto"
+    ></ion-input>
+    <small class="error" *ngIf="errores['monto']">{{ errores['monto'] }}</small>
+    <small class="previa" *ngIf="vistaPrevia">
+      Se transformará en {{ vistaPrevia.emoji }} {{ vistaPrevia.nombre | lowercase }}
+    </small>
+
+    <mat-form-field class="campo fecha" appearance="outline">
+      <mat-label>Fecha</mat-label>
+      <input matInput [matDatepicker]="selector" [max]="hoy" [(ngModel)]="fecha" (click)="selector.open()" readonly />
+      <mat-datepicker-toggle matIconSuffix [for]="selector"></mat-datepicker-toggle>
+      <mat-datepicker #selector></mat-datepicker>
+    </mat-form-field>
+    <small class="error" *ngIf="errores['fecha']">{{ errores['fecha'] }}</small>
+
+    <ion-select
+      class="campo"
+      label="Categoría"
+      labelPlacement="stacked"
+      fill="outline"
+      placeholder="Selecciona una categoría"
+      [(ngModel)]="categoria"
+    >
+      <ion-select-option *ngFor="let c of gastos.categorias" [value]="c.nombre">
+        {{ c.emoji }} {{ c.nombre }}
+      </ion-select-option>
+    </ion-select>
+    <small class="error" *ngIf="errores['categoria']">{{ errores['categoria'] }}</small>
+
+    <ion-input
+      class="campo"
+      label="Cuotas"
+      labelPlacement="stacked"
+      fill="outline"
+      type="number"
+      inputmode="numeric"
+      placeholder="1 si es al contado"
+      [(ngModel)]="cuotas"
+    ></ion-input>
+    <small class="error" *ngIf="errores['cuotas']">{{ errores['cuotas'] }}</small>
+
+    <ion-input
+      class="campo"
+      label="Monto cuota (se calcula solo)"
+      labelPlacement="stacked"
+      fill="outline"
+      [readonly]="true"
+      [value]="montoCuota | currency:'CLP':'symbol-narrow':'1.0-0'"
+    ></ion-input>
+
+    <ion-button class="boton" expand="block" size="large" (click)="guardar()">Guardar gasto</ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,53 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi colonia</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [scrollable]="true" [(ngModel)]="filtroCategoria" (ionChange)="animar()">
+      <ion-segment-button value="Todas"><ion-label>Todas</ion-label></ion-segment-button>
+      <ion-segment-button *ngFor="let c of gastos.categorias" [value]="c.nombre">
+        <ion-label>{{ c.emoji }} {{ c.nombre }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="filtro-etapa">
+    <ion-select
+      label="Etapa"
+      labelPlacement="stacked"
+      fill="outline"
+      [(ngModel)]="filtroEtapa"
+      (ionChange)="animar()"
+    >
+      <ion-select-option value="todas">Todas las etapas</ion-select-option>
+      <ion-select-option *ngFor="let e of gastos.etapas" [value]="e.clave">
+        {{ e.emoji }} {{ e.nombre }} ({{ e.rango }})
+      </ion-select-option>
+    </ion-select>
+  </div>
+
+  <ion-list lines="full" class="lista">
+    <ion-item class="fila" *ngFor="let g of filtrados">
+      <span class="emoji" slot="start">{{ info(g).emoji }}</span>
+      <ion-label>
+        <h3>{{ g.nombre }}</h3>
+        <p>{{ gastos.emojiCategoria(g.categoria) }} {{ g.categoria }} · {{ g.fecha | date:'dd/MM/yyyy' }}</p>
+        <p *ngIf="g.cuotas > 1">{{ g.cuotas }} cuotas de {{ g.montoCuota | currency:'CLP':'symbol-narrow':'1.0-0' }}</p>
+        <p *ngIf="g.cuotas === 1">Al contado</p>
+      </ion-label>
+      <div slot="end" class="derecha">
+        <ion-note class="monto">{{ g.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}</ion-note>
+        <ion-button size="small" fill="outline" color="danger" (click)="confirmarEliminar(g)">Eliminar</ion-button>
+      </div>
+    </ion-item>
+  </ion-list>
+
+  <p class="vacio" *ngIf="!filtrados.length">
+    No hay gastos para mostrar. 🐜
+  </p>
+</ion-content>

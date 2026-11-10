@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="tarjeta cabecera">
+    <div class="avatar">{{ inicial }}</div>
+    <h2>{{ nombre || 'Tu nombre' }}</h2>
+    <p>{{ correo }}</p>
+    <p class="edad" *ngIf="edad !== null">
+      {{ edad }} años
+      <span *ngIf="esCumpleanos"> · ¡Feliz cumpleaños! 🎂</span>
+    </p>
+  </div>
+
+  <div class="formulario">
+    <ion-input
+      label="Nombre completo"
+      labelPlacement="stacked"
+      fill="outline"
+      placeholder="Ej: Matías Zamorano"
+      maxlength="40"
+      [(ngModel)]="nombre"
+    ></ion-input>
+    <small class="error" *ngIf="errores['nombre']">{{ errores['nombre'] }}</small>
+
+    <ion-input
+      class="campo"
+      label="Ocupación"
+      labelPlacement="stacked"
+      fill="outline"
+      placeholder="Ej: Estudiante"
+      maxlength="40"
+      [(ngModel)]="ocupacion"
+    ></ion-input>
+    <small class="error" *ngIf="errores['ocupacion']">{{ errores['ocupacion'] }}</small>
+
+    <mat-form-field class="campo fecha" appearance="outline">
+      <mat-label>Cumpleaños</mat-label>
+      <input matInput [matDatepicker]="selector" [min]="minimo" [max]="hoy" [(ngModel)]="cumpleanos" (click)="selector.open()" readonly />
+      <mat-datepicker-toggle matIconSuffix [for]="selector"></mat-datepicker-toggle>
+      <mat-datepicker #selector startView="multi-year"></mat-datepicker>
+    </mat-form-field>
+    <small class="error" *ngIf="errores['cumpleanos']">{{ errores['cumpleanos'] }}</small>
+
+    <ion-button class="boton" expand="block" size="large" (click)="guardar()">Guardar perfil</ion-button>
+  </div>
+
+  <ion-button expand="block" fill="outline" routerLink="/home" routerDirection="back">Volver al hormiguero</ion-button>
+  <ion-button class="salir" expand="block" fill="outline" color="danger" (click)="cerrarSesion()">Cerrar sesión</ion-button>
+</ion-content>

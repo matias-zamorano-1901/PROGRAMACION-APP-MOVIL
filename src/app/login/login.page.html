@@ -1,0 +1,48 @@
+<ion-content class="ion-padding">
+  <div class="centro">
+    <div class="logo">🐜</div>
+    <h1>El Hormiguero</h1>
+    <p class="subtitulo">Lleva siempre el control de la colonia!</p>
+
+    <form class="caja" (ngSubmit)="ingresar()" novalidate>
+      <ion-input
+        label="Correo electrónico"
+        labelPlacement="stacked"
+        fill="outline"
+        type="email"
+        name="correo"
+        placeholder="nombre@dominio.cl"
+        maxlength="100"
+        [(ngModel)]="correo"
+      ></ion-input>
+      <small class="error" *ngIf="intentado && errorCorreo">{{ errorCorreo }}</small>
+
+      <ion-input
+        class="campo"
+        label="Contraseña"
+        labelPlacement="stacked"
+        fill="outline"
+        type="password"
+        name="contrasena"
+        placeholder="********"
+        maxlength="20"
+        [(ngModel)]="contrasena"
+      ></ion-input>
+      <small class="error" *ngIf="intentado && errorContrasena">{{ errorContrasena }}</small>
+
+      <p class="ayuda">
+        Entre 8 y 20 caracteres, con mayúscula, minúscula, número y un símbolo ! &#64; # $ % &amp; * ?
+      </p>
+
+      <small class="error general" *ngIf="mensajeGeneral">{{ mensajeGeneral }}</small>
+
+      <ion-button class="boton" expand="block" type="submit">Ingresar</ion-button>
+    </form>
+
+    <div class="prueba">
+      <strong>Acceso de prueba</strong>
+      <span>Correo: {{ cuentaPrueba.correo }}</span>
+      <span>Contraseña: {{ cuentaPrueba.contrasena }}</span>
+    </div>
+  </div>
+</ion-content>

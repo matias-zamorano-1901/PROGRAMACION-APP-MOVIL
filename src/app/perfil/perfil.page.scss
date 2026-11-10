@@ -1,0 +1,61 @@
+.tarjeta {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.cabecera {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 20px;
+
+  h2 {
+    margin: 10px 0 2px;
+    color: #111111;
+  }
+
+  p {
+    margin: 0;
+    color: #6b6b6b;
+  }
+
+  .edad {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #111111;
+  }
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #111111;
+  color: #ffffff;
+  font-size: 34px;
+  line-height: 72px;
+  font-weight: 700;
+}
+
+.campo {
+  margin-top: 16px;
+}
+
+.fecha {
+  width: 100%;
+}
+
+.error {
+  display: block;
+  margin-top: 4px;
+  color: #c0392b;
+}
+
+.boton {
+  margin: 24px 0 12px;
+}
+
+.salir {
+  margin-top: 8px;
+}

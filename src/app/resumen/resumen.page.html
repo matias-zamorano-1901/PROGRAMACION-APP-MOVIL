@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Resumen</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="tarjeta nivel">
+    <div class="reina">👑</div>
+    <h2>{{ nivel.nombre }}</h2>
+    <p>{{ nivel.puntos }} puntos<span *ngIf="nivel.siguiente !== null"> · próximo nivel en {{ nivel.siguiente }}</span></p>
+    <ion-progress-bar [value]="nivel.progreso"></ion-progress-bar>
+  </div>
+
+  <div class="tarjeta totales">
+    <div>
+      <small>Total del mes</small>
+      <strong>{{ totalMes | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+    </div>
+    <div>
+      <small>Total general</small>
+      <strong>{{ totalGeneral | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+    </div>
+    <div>
+      <small>Gastos</small>
+      <strong>{{ cantidad }}</strong>
+    </div>
+  </div>
+
+  <h3 class="titulo">Por categoría</h3>
+  <div class="tarjeta categoria" *ngFor="let c of categorias">
+    <div class="fila-cat">
+      <span>{{ c.emoji }} {{ c.nombre }} <small>({{ c.cantidad }})</small></span>
+      <strong>{{ c.total | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+    </div>
+    <ion-progress-bar [value]="porcentaje(c.total)"></ion-progress-bar>
+  </div>
+
+  <h3 class="titulo">Habitantes del hormiguero</h3>
+  <div class="tarjeta habitantes">
+    <div *ngFor="let e of gastos.etapas">
+      <span class="emoji">{{ e.emoji }}</span>
+      <strong>{{ conteo[e.clave] }}</strong>
+      <small>{{ e.nombre }}</small>
+    </div>
+  </div>
+</ion-content>

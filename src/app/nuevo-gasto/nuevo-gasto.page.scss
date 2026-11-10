@@ -1,0 +1,37 @@
+.campo {
+  margin-top: 16px;
+}
+
+.error {
+  display: block;
+  margin-top: 4px;
+  color: #c0392b;
+}
+
+.previa {
+  display: block;
+  margin-top: 4px;
+  color: #6b6b6b;
+}
+
+.fecha {
+  width: 100%;
+}
+
+.boton {
+  margin-top: 24px;
+}
+
+.resultado {
+  text-align: center;
+  margin-top: 40px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.emoji-grande {
+  font-size: 96px;
+  line-height: 1.1;
+}

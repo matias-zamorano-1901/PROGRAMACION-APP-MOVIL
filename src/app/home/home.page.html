@@ -1,20 +1,64 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+    <ion-title>🐜 El Hormiguero</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/perfil" routerDirection="forward">Perfil</ion-button>
+      <ion-button (click)="salir()">Salir</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+<ion-content class="ion-padding">
+  <div class="pista">
+    <span class="hormiga" *ngFor="let h of hormigas">🐜</span>
   </div>
+
+  <h2 class="saludo">¡Hola, {{ nombre }}!</h2>
+
+  <div class="tarjeta resumen">
+    <div>
+      <small>Gastado hoy</small>
+      <strong>{{ totalHoy | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+    </div>
+    <div>
+      <small>Este mes</small>
+      <strong>{{ totalMes | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+    </div>
+  </div>
+
+  <h3 class="titulo">Tu colonia</h3>
+  <div class="etapas">
+    <div class="tarjeta etapa" *ngFor="let e of gastos.etapas">
+      <span class="emoji">{{ e.emoji }}</span>
+      <strong>{{ conteo[e.clave] }}</strong>
+      <small>{{ e.nombre }}</small>
+    </div>
+  </div>
+
+  <ion-button expand="block" size="large" routerLink="/nuevo-gasto" routerDirection="forward">
+    Nuevo gasto
+  </ion-button>
+
+  <ion-row class="atajos">
+    <ion-col>
+      <ion-button expand="block" fill="outline" routerLink="/mi-colonia" routerDirection="forward">Mi colonia</ion-button>
+    </ion-col>
+    <ion-col>
+      <ion-button expand="block" fill="outline" routerLink="/resumen" routerDirection="forward">Resumen</ion-button>
+    </ion-col>
+  </ion-row>
+
+  <h3 class="titulo" *ngIf="recientes.length">Últimos gastos</h3>
+  <div class="tarjeta reciente" *ngFor="let g of recientes">
+    <span class="emoji">{{ info(g).emoji }}</span>
+    <div class="detalle">
+      <strong>{{ g.nombre }}</strong>
+      <small>{{ g.categoria }} · {{ g.fecha | date:'dd/MM/yyyy' }}</small>
+    </div>
+    <strong>{{ g.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+  </div>
+
+  <p class="vacio" *ngIf="!recientes.length">
+    Aún no hay gastos. ¡Registra el primero y nacerá tu primer huevo! 🥚
+  </p>
 </ion-content>
