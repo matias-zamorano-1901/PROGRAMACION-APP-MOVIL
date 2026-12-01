@@ -10,27 +10,65 @@
 
 <ion-content class="ion-padding">
   <div class="pista">
-    <span class="hormiga" *ngFor="let h of hormigas">🐜</span>
+    <span class="hormiga" #hormiga *ngFor="let h of hormigas">🐜</span>
   </div>
 
-  <h2 class="saludo">¡Hola, {{ nombre }}!</h2>
+  <h2 class="saludo">¡Hola, {{ perfil.nombreCorto() }}!</h2>
+  <small class="sesion">Sesión: {{ correoRecibido || sesion.usuario() }}</small>
 
-  <div class="tarjeta resumen">
+  <div class="tarjeta resumen" #tarjetaResumen>
     <div>
       <small>Gastado hoy</small>
-      <strong>{{ totalHoy | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+      <strong>{{ store.totalHoy() | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
     </div>
     <div>
       <small>Este mes</small>
-      <strong>{{ totalMes | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+      <strong>{{ store.totalMes() | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
     </div>
+  </div>
+
+  <!-- Respaldo en la API REST propia (json-server), con lo último guardado para el modo sin conexión -->
+  <div class="tarjeta api" #tarjetaApi>
+    <div class="api-cab">
+      <strong>☁️ Respaldo en la API</strong>
+      <span class="chip"
+            [class.ok]="sync.estado() === 'en-linea'"
+            [class.off]="sync.estado() === 'sin-conexion'">
+        {{ textoEstado() }}
+      </span>
+    </div>
+
+    <div class="api-cifras">
+      <div><strong>{{ store.cantidad() }}</strong><small>En el dispositivo</small></div>
+      <div><strong>{{ sync.remotos().length }}</strong><small>En la API</small></div>
+      <div><strong>{{ store.pendientes() }}</strong><small>Pendientes</small></div>
+    </div>
+
+    <ul class="api-lista" *ngIf="sync.remotos().length">
+      <li *ngFor="let r of sync.remotos().slice(-3).reverse()">
+        <span>{{ r.nombre }}</span>
+        <small>{{ r.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}</small>
+      </li>
+    </ul>
+    <small class="nota" *ngIf="!sync.remotos().length">Aún no hay gastos guardados desde la API.</small>
+    <small class="nota" *ngIf="sync.guardadoEn() as g">Último respaldo: {{ g | date:'dd/MM/yyyy HH:mm' }}</small>
+
+    <small class="nota" *ngIf="sync.duracionMs() !== null">Respuesta de la API en {{ sync.duracionMs() }} ms</small>
+    <small class="nota aviso" *ngIf="sync.mensaje()">{{ sync.mensaje() }}</small>
+    <small class="nota aviso" *ngIf="!red.enLinea()">Tu dispositivo está sin Internet.</small>
+
+    <ion-button size="small" fill="outline"
+                [disabled]="sync.estado() === 'cargando'"
+                (click)="sincronizar()">
+      Sincronizar
+    </ion-button>
   </div>
 
   <h3 class="titulo">Tu colonia</h3>
   <div class="etapas">
-    <div class="tarjeta etapa" *ngFor="let e of gastos.etapas">
+    <div class="tarjeta etapa" *ngFor="let e of store.etapas">
       <span class="emoji">{{ e.emoji }}</span>
-      <strong>{{ conteo[e.clave] }}</strong>
+      <strong>{{ store.conteo()[e.clave] }}</strong>
       <small>{{ e.nombre }}</small>
     </div>
   </div>
@@ -48,8 +86,8 @@
     </ion-col>
   </ion-row>
 
-  <h3 class="titulo" *ngIf="recientes.length">Últimos gastos</h3>
-  <div class="tarjeta reciente" *ngFor="let g of recientes">
+  <h3 class="titulo" *ngIf="store.recientes().length">Últimos gastos</h3>
+  <div class="tarjeta reciente" #reciente *ngFor="let g of store.recientes()" [routerLink]="['/gasto', g.id]">
     <span class="emoji">{{ info(g).emoji }}</span>
     <div class="detalle">
       <strong>{{ g.nombre }}</strong>
@@ -58,7 +96,7 @@
     <strong>{{ g.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
   </div>
 
-  <p class="vacio" *ngIf="!recientes.length">
+  <p class="vacio" *ngIf="!store.recientes().length">
     Aún no hay gastos. ¡Registra el primero y nacerá tu primer huevo! 🥚
   </p>
 </ion-content>

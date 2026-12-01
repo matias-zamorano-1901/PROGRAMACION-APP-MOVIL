@@ -106,3 +106,59 @@ ion-content {
   --background: #f2f2f2;
   --color: #111111;
 }
+
+/* ---------- Estados de los formularios (validación en vivo) ---------- */
+/* Ionic agrega estas clases solas: ion-touched / ion-valid / ion-invalid */
+ion-input.ion-valid.ion-touched,
+ion-select.ion-valid.ion-touched {
+  --highlight-color-valid: #2e7d32;
+  --border-color: #2e7d32;
+}
+
+ion-input.ion-invalid.ion-touched,
+ion-select.ion-invalid.ion-touched {
+  --highlight-color-invalid: #c0392b;
+  --border-color: #c0392b;
+}
+
+ion-input .helper-text,
+ion-select .helper-text {
+  color: #6b6b6b;
+}
+
+/* Lista de requisitos de la contraseña */
+.requisitos {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 12px;
+  color: #6b6b6b;
+
+  li {
+    padding: 2px 0;
+  }
+
+  li::before {
+    content: '○ ';
+  }
+
+  li.ok {
+    color: #2e7d32;
+  }
+
+  li.ok::before {
+    content: '✓ ';
+    font-weight: 700;
+  }
+
+  li.mal::before {
+    content: '✗ ';
+    color: #c0392b;
+    font-weight: 700;
+  }
+}
+
+/* Mensajes de error de Angular Material */
+mat-error {
+  color: #c0392b;
+}

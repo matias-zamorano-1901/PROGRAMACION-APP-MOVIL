@@ -10,32 +10,38 @@
 <ion-content class="ion-padding">
 
   <!-- Resultado después de guardar -->
-  <div class="resultado" *ngIf="guardado && etapaGuardada">
-    <div class="emoji-grande">{{ etapaGuardada.emoji }}</div>
-    <h2>¡Nació {{ articulo }} {{ etapaGuardada.nombre | lowercase }}!</h2>
+  <div class="resultado" *ngIf="guardado() as g">
+    <div class="emoji-grande" #emojiGrande>{{ etapaGuardada?.emoji }}</div>
+    <h2>¡Nació {{ articulo }} {{ etapaGuardada?.nombre | lowercase }}!</h2>
     <p>
-      <strong>{{ guardado.nombre }}</strong><br />
-      {{ guardado.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}
-      <ng-container *ngIf="guardado.cuotas > 1">
-        en {{ guardado.cuotas }} cuotas de {{ guardado.montoCuota | currency:'CLP':'symbol-narrow':'1.0-0' }}
+      <strong>{{ g.nombre }}</strong><br />
+      {{ g.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}
+      <ng-container *ngIf="g.cuotas > 1">
+        en {{ g.cuotas }} cuotas de {{ g.montoCuota | currency:'CLP':'symbol-narrow':'1.0-0' }}
       </ng-container>
-      <ng-container *ngIf="guardado.cuotas === 1">(al contado)</ng-container>
+      <ng-container *ngIf="g.cuotas === 1">(al contado)</ng-container>
+    </p>
+    <p class="extras" *ngIf="g.foto || g.lat !== undefined">
+      <span *ngIf="g.foto">📷 Boleta adjunta</span>
+      <span *ngIf="g.lat !== undefined">📍 Ubicación guardada</span>
     </p>
     <ion-button expand="block" (click)="registrarOtro()">Registrar otro gasto</ion-button>
     <ion-button expand="block" fill="outline" (click)="irAlHormiguero()">Ir al hormiguero</ion-button>
   </div>
 
   <!-- Formulario -->
-  <div class="formulario" *ngIf="!guardado">
+  <form class="formulario" #formulario [formGroup]="form" (ngSubmit)="guardar()" novalidate *ngIf="!guardado()">
     <ion-input
       label="Nombre del gasto"
       labelPlacement="stacked"
       fill="outline"
+      formControlName="nombre"
       placeholder="Ej: Pasaje metro"
       maxlength="30"
-      [(ngModel)]="nombre"
+      helperText="Entre 2 y 30 caracteres"
+      [errorText]="errorNombre()"
+      (ionInput)="tocar('nombre')"
     ></ion-input>
-    <small class="error" *ngIf="errores['nombre']">{{ errores['nombre'] }}</small>
 
     <ion-input
       class="campo"
@@ -44,35 +50,42 @@
       fill="outline"
       type="number"
       inputmode="numeric"
+      formControlName="monto"
       placeholder="Ej: 1500"
-      [(ngModel)]="monto"
+      helperText="Número entero mayor a 0, sin puntos ni comas"
+      [errorText]="errorMonto()"
+      (ionInput)="tocar('monto')"
     ></ion-input>
-    <small class="error" *ngIf="errores['monto']">{{ errores['monto'] }}</small>
-    <small class="previa" *ngIf="vistaPrevia">
-      Se transformará en {{ vistaPrevia.emoji }} {{ vistaPrevia.nombre | lowercase }}
+    <small class="previa" *ngIf="vistaPrevia as e">
+      Se transformará en {{ e.emoji }} {{ e.nombre | lowercase }}
     </small>
 
     <mat-form-field class="campo fecha" appearance="outline">
       <mat-label>Fecha</mat-label>
-      <input matInput [matDatepicker]="selector" [max]="hoy" [(ngModel)]="fecha" (click)="selector.open()" readonly />
+      <input matInput [matDatepicker]="selector" [max]="hoy" formControlName="fecha"
+             (click)="selector.open()" (dateChange)="tocar('fecha')" readonly />
+      <mat-hint>Hoy o una fecha anterior</mat-hint>
       <mat-datepicker-toggle matIconSuffix [for]="selector"></mat-datepicker-toggle>
       <mat-datepicker #selector></mat-datepicker>
+      <mat-error>{{ errorFecha() }}</mat-error>
     </mat-form-field>
-    <small class="error" *ngIf="errores['fecha']">{{ errores['fecha'] }}</small>
 
     <ion-select
       class="campo"
       label="Categoría"
       labelPlacement="stacked"
       fill="outline"
+      formControlName="categoria"
       placeholder="Selecciona una categoría"
-      [(ngModel)]="categoria"
+      helperText="Elige dónde clasificar el gasto"
+      [errorText]="errorCategoria()"
+      (ionChange)="tocar('categoria')"
+      (ionDismiss)="tocar('categoria')"
     >
-      <ion-select-option *ngFor="let c of gastos.categorias" [value]="c.nombre">
+      <ion-select-option *ngFor="let c of store.categorias" [value]="c.nombre">
         {{ c.emoji }} {{ c.nombre }}
       </ion-select-option>
     </ion-select>
-    <small class="error" *ngIf="errores['categoria']">{{ errores['categoria'] }}</small>
 
     <ion-input
       class="campo"
@@ -81,10 +94,12 @@
       fill="outline"
       type="number"
       inputmode="numeric"
+      formControlName="cuotas"
       placeholder="1 si es al contado"
-      [(ngModel)]="cuotas"
+      helperText="Entre 1 (al contado) y 48"
+      [errorText]="errorCuotas()"
+      (ionInput)="tocar('cuotas')"
     ></ion-input>
-    <small class="error" *ngIf="errores['cuotas']">{{ errores['cuotas'] }}</small>
 
     <ion-input
       class="campo"
@@ -95,6 +110,34 @@
       [value]="montoCuota | currency:'CLP':'symbol-narrow':'1.0-0'"
     ></ion-input>
 
-    <ion-button class="boton" expand="block" size="large" (click)="guardar()">Guardar gasto</ion-button>
-  </div>
+    <!-- Plugins del dispositivo: Cámara y Geolocalización -->
+    <div class="plugins">
+      <div class="plugin">
+        <ion-button size="small" fill="outline" (click)="adjuntarFoto()">📷 Foto de la boleta</ion-button>
+        <ng-container *ngIf="foto() as f">
+          <img class="miniatura" [src]="f" alt="Boleta del gasto" />
+          <small class="coords" *ngIf="fotoKb() !== null">≈ {{ fotoKb() }} KB</small>
+          <ion-button size="small" fill="clear" color="danger" (click)="quitarFoto()">Quitar</ion-button>
+        </ng-container>
+      </div>
+
+      <div class="plugin">
+        <ion-button size="small" fill="outline" [disabled]="ubicando()" (click)="agregarUbicacion()">
+          📍 {{ ubicando() ? 'Buscando…' : 'Guardar ubicación' }}
+        </ion-button>
+        <ng-container *ngIf="ubicacion() as u">
+          <small class="coords">
+            {{ u.lat | number:'1.4-4' }}, {{ u.lng | number:'1.4-4' }}
+            <ng-container *ngIf="ubicacionMs() !== null">· {{ ubicacionMs() }} ms</ng-container>
+          </small>
+          <ion-button size="small" fill="clear" color="danger" (click)="quitarUbicacion()">Quitar</ion-button>
+        </ng-container>
+      </div>
+      <small class="error" *ngIf="errorUbicacion()">{{ errorUbicacion() }}</small>
+    </div>
+
+    <ion-button class="boton" expand="block" size="large" type="submit" [disabled]="guardando()">
+      Guardar gasto
+    </ion-button>
+  </form>
 </ion-content>

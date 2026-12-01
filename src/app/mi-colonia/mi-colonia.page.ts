@@ -1,7 +1,9 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChildren } from '@angular/core';
+import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular/lazy';
+import { EtapaInfo, Gasto, emojiCategoria, infoEtapa } from '../models/gasto.model';
 import { AnimacionesService } from '../services/animaciones.service';
-import { EtapaInfo, Gasto, GastosService } from '../services/gastos.service';
+import { GastosStore } from '../stores/gastos.store';
 
 @Component({
   selector: 'app-mi-colonia',
@@ -9,65 +11,71 @@ import { EtapaInfo, Gasto, GastosService } from '../services/gastos.service';
   styleUrls: ['./mi-colonia.page.scss'],
   standalone: false,
 })
-export class MiColoniaPage implements OnInit {
-  lista: Gasto[] = [];
-  filtroCategoria = 'Todas';
-  filtroEtapa = 'todas';
+export class MiColoniaPage {
+  private router = inject(Router);
+  private animaciones = inject(AnimacionesService);
+  private toastCtrl = inject(ToastController);
+  private alertCtrl = inject(AlertController);
 
-  constructor(
-    private host: ElementRef<HTMLElement>,
-    private animaciones: AnimacionesService,
-    private toastCtrl: ToastController,
-    private alertCtrl: AlertController,
-    private cdr: ChangeDetectorRef,
-    public gastos: GastosService,
-  ) {}
+  readonly store = inject(GastosStore);
 
-  ngOnInit(): void {
-    this.lista = this.gastos.todos();
-  }
+  readonly filtroCategoria = signal('Todas');
+  readonly filtroEtapa = signal('todas');
 
-  ionViewWillEnter(): void {
-    this.lista = this.gastos.todos();
-    this.cdr.detectChanges();
+  /** Lista filtrada: se recalcula sola cuando cambia el Store o algún filtro. */
+  readonly filtrados = computed(() =>
+    this.store.lista().filter(g =>
+      (this.filtroCategoria() === 'Todas' || g.categoria === this.filtroCategoria()) &&
+      (this.filtroEtapa() === 'todas' || g.etapa === this.filtroEtapa())));
+
+  // Las filas se obtienen con viewChildren: se animan cuando Angular ya las creó
+  private filas = viewChildren('fila', { read: ElementRef });
+  private visible = false;
+
+  constructor() {
+    effect(() => {
+      const filas = this.filas();
+      if (this.visible) this.animaciones.aparecer(filas);
+    });
   }
 
   ionViewDidEnter(): void {
-    this.animar();
+    this.visible = true;
+    this.animaciones.aparecer(this.filas());
   }
 
-  get filtrados(): Gasto[] {
-    return this.lista.filter(g =>
-      (this.filtroCategoria === 'Todas' || g.categoria === this.filtroCategoria) &&
-      (this.filtroEtapa === 'todas' || g.etapa === this.filtroEtapa));
+  ionViewWillLeave(): void {
+    this.visible = false;
   }
 
   info(g: Gasto): EtapaInfo {
-    return this.gastos.infoEtapa(g.etapa);
+    return infoEtapa(g.etapa);
   }
 
-  animar(): void {
-    setTimeout(() => {
-      this.animaciones.aparecer(this.host.nativeElement.querySelectorAll('.fila'));
-    }, 30);
+  emojiCategoria(nombre: string): string {
+    return emojiCategoria(nombre);
+  }
+
+  ver(g: Gasto): void {
+    void this.router.navigate(['/gasto', g.id]);
   }
 
   /** Pide confirmación antes de borrar un gasto ingresado por error. */
-  async confirmarEliminar(g: Gasto): Promise<void> {
+  async confirmarEliminar(g: Gasto, evento: Event): Promise<void> {
+    evento.stopPropagation(); // el botón está dentro de una fila clicable
     const alerta = await this.alertCtrl.create({
       header: 'Eliminar gasto',
       message: `¿Quieres eliminar "${g.nombre}" por ${g.monto.toLocaleString('es-CL', { style: 'currency', currency: 'CLP' })}?`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Eliminar', role: 'destructive', handler: () => { this.eliminar(g); } },
+        { text: 'Eliminar', role: 'destructive', handler: () => { void this.eliminar(g); } },
       ],
     });
     await alerta.present();
   }
 
   async eliminar(g: Gasto): Promise<void> {
-    this.gastos.eliminar(g.id);
-    this.lista = this.gastos.todos();
+    await this.store.eliminar(g.id);
     const toast = await this.toastCtrl.create({
       message: `"${g.nombre}" eliminado del hormiguero`,
       duration: 1800,

@@ -59,3 +59,15 @@
 .salir {
   margin-top: 8px;
 }
+
+.pruebas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+
+  small {
+    color: #6b6b6b;
+  }
+}

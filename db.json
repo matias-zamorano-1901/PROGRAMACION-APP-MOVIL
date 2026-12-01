@@ -1,0 +1,65 @@
+{
+  "gastos": [
+    {
+      "id": 1794174690221,
+      "nombre": "polera",
+      "monto": 3500,
+      "fecha": "2026-11-08",
+      "categoria": "Otros",
+      "cuotas": 1,
+      "montoCuota": 3500,
+      "etapa": "larva",
+      "tieneFoto": false,
+      "usuario": "hormiga@demo.cl"
+    },
+    {
+      "id": 1794173350084,
+      "nombre": "almuero con amigos",
+      "monto": 12500,
+      "fecha": "2026-11-08",
+      "categoria": "Alimentos",
+      "cuotas": 1,
+      "montoCuota": 12500,
+      "etapa": "obrera",
+      "tieneFoto": false,
+      "usuario": "hormiga@demo.cl"
+    },
+    {
+      "id": 1794172620995,
+      "nombre": "papas fritas",
+      "monto": 800,
+      "fecha": "2026-11-08",
+      "categoria": "Alimentos",
+      "cuotas": 1,
+      "montoCuota": 800,
+      "etapa": "huevo",
+      "tieneFoto": false,
+      "usuario": "hormiga@demo.cl"
+    },
+    {
+      "id": 1794172579700,
+      "nombre": "pasaje metro",
+      "monto": 710,
+      "fecha": "2026-11-08",
+      "categoria": "Transporte",
+      "cuotas": 1,
+      "montoCuota": 710,
+      "etapa": "huevo",
+      "tieneFoto": false,
+      "usuario": "hormiga@demo.cl"
+    },
+    {
+      "id": 1796079784024,
+      "nombre": "compra supermercado",
+      "monto": 30000,
+      "fecha": "2026-11-30",
+      "categoria": "Alimentos",
+      "cuotas": 1,
+      "montoCuota": 30000,
+      "etapa": "reina",
+      "tieneFoto": true,
+      "usuario": "hormiga@demo.cl",
+      "actualizadoEn": "2026-11-30T23:03:25.020Z"
+    }
+  ]
+}

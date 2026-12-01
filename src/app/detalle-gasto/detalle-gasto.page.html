@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/mi-colonia" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del gasto</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ng-container *ngIf="gasto() as g">
+    <div class="tarjeta cabecera">
+      <div class="emoji" #emoji>{{ etapa()?.emoji }}</div>
+      <h2>{{ g.nombre }}</h2>
+      <p class="etapa">{{ etapa()?.nombre }} · {{ etapa()?.rango }}</p>
+      <strong class="monto">{{ g.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+    </div>
+
+    <div class="tarjeta datos">
+      <div><small>Fecha</small><strong>{{ g.fecha | date:'dd/MM/yyyy' }}</strong></div>
+      <div><small>Categoría</small><strong>{{ categoriaEmoji() }} {{ g.categoria }}</strong></div>
+      <div>
+        <small>Pago</small>
+        <strong *ngIf="g.cuotas > 1">{{ g.cuotas }} cuotas de {{ g.montoCuota | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+        <strong *ngIf="g.cuotas === 1">Al contado</strong>
+      </div>
+    </div>
+
+    <div class="tarjeta" *ngIf="g.foto">
+      <h3>📷 Boleta</h3>
+      <img class="boleta" [src]="g.foto" alt="Foto de la boleta" />
+    </div>
+
+    <div class="tarjeta" *ngIf="g.lat !== undefined && g.lng !== undefined">
+      <h3>📍 Ubicación</h3>
+      <p class="linea">{{ g.lat | number:'1.4-4' }}, {{ g.lng | number:'1.4-4' }}</p>
+      <a [href]="enlaceMapa()" target="_blank" rel="noopener">Ver en el mapa</a>
+    </div>
+
+    <div class="tarjeta">
+      <h3>☁️ Respaldo en la API</h3>
+      <p class="linea">
+        <span class="chip" [class.ok]="respaldado()">{{ respaldado() ? 'Respaldado' : 'Pendiente de enviar' }}</span>
+      </p>
+      <small *ngIf="mensajeApi()">{{ mensajeApi() }}</small>
+      <ion-button size="small" fill="outline" (click)="actualizarEnApi()">Actualizar en la API</ion-button>
+    </div>
+
+    <ion-button expand="block" fill="outline" color="danger" (click)="confirmarEliminar()">Eliminar gasto</ion-button>
+  </ng-container>
+</ion-content>

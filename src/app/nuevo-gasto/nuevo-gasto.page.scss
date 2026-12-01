@@ -35,3 +35,36 @@
   font-size: 96px;
   line-height: 1.1;
 }
+
+.extras {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  color: #6b6b6b;
+}
+
+.plugins {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plugin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.miniatura {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #bdbdbd;
+}
+
+.coords {
+  color: #6b6b6b;
+}

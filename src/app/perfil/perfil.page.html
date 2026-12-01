@@ -9,47 +9,63 @@
 
 <ion-content class="ion-padding">
 
-  <div class="tarjeta cabecera">
+  <div class="tarjeta cabecera" #tarjetaCabecera>
     <div class="avatar">{{ inicial }}</div>
-    <h2>{{ nombre || 'Tu nombre' }}</h2>
-    <p>{{ correo }}</p>
+    <h2>{{ form.controls.nombre.value || 'Tu nombre' }}</h2>
+    <p>{{ sesion.usuario() }}</p>
     <p class="edad" *ngIf="edad !== null">
       {{ edad }} años
       <span *ngIf="esCumpleanos"> · ¡Feliz cumpleaños! 🎂</span>
     </p>
   </div>
 
-  <div class="formulario">
+  <form class="formulario" #formulario [formGroup]="form" (ngSubmit)="guardar()" novalidate>
     <ion-input
       label="Nombre completo"
       labelPlacement="stacked"
       fill="outline"
+      formControlName="nombre"
       placeholder="Ej: Matías Zamorano"
       maxlength="40"
-      [(ngModel)]="nombre"
+      helperText="Solo letras y espacios (2 a 40 caracteres)"
+      [errorText]="errorNombre()"
+      (ionInput)="tocar('nombre')"
     ></ion-input>
-    <small class="error" *ngIf="errores['nombre']">{{ errores['nombre'] }}</small>
 
     <ion-input
       class="campo"
       label="Ocupación"
       labelPlacement="stacked"
       fill="outline"
+      formControlName="ocupacion"
       placeholder="Ej: Estudiante"
       maxlength="40"
-      [(ngModel)]="ocupacion"
+      helperText="Entre 2 y 40 caracteres"
+      [errorText]="errorOcupacion()"
+      (ionInput)="tocar('ocupacion')"
     ></ion-input>
-    <small class="error" *ngIf="errores['ocupacion']">{{ errores['ocupacion'] }}</small>
 
     <mat-form-field class="campo fecha" appearance="outline">
       <mat-label>Cumpleaños</mat-label>
-      <input matInput [matDatepicker]="selector" [min]="minimo" [max]="hoy" [(ngModel)]="cumpleanos" (click)="selector.open()" readonly />
+      <input matInput [matDatepicker]="selector" [min]="minimo" [max]="hoy" formControlName="cumpleanos"
+             (click)="selector.open()" (dateChange)="tocar('cumpleanos')" readonly />
+      <mat-hint>Selecciona tu fecha de nacimiento</mat-hint>
       <mat-datepicker-toggle matIconSuffix [for]="selector"></mat-datepicker-toggle>
       <mat-datepicker #selector startView="multi-year"></mat-datepicker>
+      <mat-error>{{ errorCumpleanos() }}</mat-error>
     </mat-form-field>
-    <small class="error" *ngIf="errores['cumpleanos']">{{ errores['cumpleanos'] }}</small>
 
-    <ion-button class="boton" expand="block" size="large" (click)="guardar()">Guardar perfil</ion-button>
+    <ion-button class="boton" expand="block" size="large" type="submit" [disabled]="guardando()">Guardar perfil</ion-button>
+  </form>
+
+  <!-- Herramienta de pruebas para la demostración del modo sin conexión -->
+  <div class="tarjeta pruebas" #tarjetaPruebas>
+    <ion-toggle
+      [checked]="sync.simular404()"
+      (ionChange)="cambiarSimulacion($event.detail.checked)"
+    >Simular error 404 de la API</ion-toggle>
+    <small class="motor">Base de datos en uso: <strong>{{ bd.motor }}</strong></small>
+    <small>Al activarlo, la app consulta un recurso que no existe en la API y muestra lo último guardado.</small>
   </div>
 
   <ion-button expand="block" fill="outline" routerLink="/home" routerDirection="back">Volver al hormiguero</ion-button>

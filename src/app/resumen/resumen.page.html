@@ -9,30 +9,30 @@
 
 <ion-content class="ion-padding">
 
-  <div class="tarjeta nivel">
-    <div class="reina">👑</div>
-    <h2>{{ nivel.nombre }}</h2>
-    <p>{{ nivel.puntos }} puntos<span *ngIf="nivel.siguiente !== null"> · próximo nivel en {{ nivel.siguiente }}</span></p>
-    <ion-progress-bar [value]="nivel.progreso"></ion-progress-bar>
+  <div class="tarjeta nivel" #tarjetaNivel>
+    <div class="reina" #reina>👑</div>
+    <h2>{{ store.nivel().nombre }}</h2>
+    <p>{{ store.nivel().puntos }} puntos<span *ngIf="store.nivel().siguiente !== null"> · próximo nivel en {{ store.nivel().siguiente }}</span></p>
+    <ion-progress-bar [value]="store.nivel().progreso"></ion-progress-bar>
   </div>
 
-  <div class="tarjeta totales">
+  <div class="tarjeta totales" #tarjetaTotales>
     <div>
       <small>Total del mes</small>
-      <strong>{{ totalMes | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+      <strong>{{ store.totalMes() | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
     </div>
     <div>
       <small>Total general</small>
-      <strong>{{ totalGeneral | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+      <strong>{{ store.totalGeneral() | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
     </div>
     <div>
       <small>Gastos</small>
-      <strong>{{ cantidad }}</strong>
+      <strong>{{ store.cantidad() }}</strong>
     </div>
   </div>
 
   <h3 class="titulo">Por categoría</h3>
-  <div class="tarjeta categoria" *ngFor="let c of categorias">
+  <div class="tarjeta categoria" #categoria *ngFor="let c of store.porCategoria()">
     <div class="fila-cat">
       <span>{{ c.emoji }} {{ c.nombre }} <small>({{ c.cantidad }})</small></span>
       <strong>{{ c.total | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
@@ -41,10 +41,10 @@
   </div>
 
   <h3 class="titulo">Habitantes del hormiguero</h3>
-  <div class="tarjeta habitantes">
-    <div *ngFor="let e of gastos.etapas">
+  <div class="tarjeta habitantes" #tarjetaHabitantes>
+    <div *ngFor="let e of store.etapas">
       <span class="emoji">{{ e.emoji }}</span>
-      <strong>{{ conteo[e.clave] }}</strong>
+      <strong>{{ store.conteo()[e.clave] }}</strong>
       <small>{{ e.nombre }}</small>
     </div>
   </div>

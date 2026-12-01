@@ -1,0 +1,83 @@
+.tarjeta {
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 16px;
+  margin-bottom: 14px;
+
+  h3 {
+    margin: 0 0 8px;
+    color: #111111;
+  }
+
+  small {
+    color: #6b6b6b;
+  }
+
+  a {
+    color: #111111;
+    font-weight: 600;
+  }
+}
+
+.cabecera {
+  text-align: center;
+
+  .emoji {
+    font-size: 72px;
+    line-height: 1.1;
+  }
+
+  h2 {
+    margin: 8px 0 2px;
+    color: #111111;
+  }
+
+  .etapa {
+    margin: 0 0 8px;
+    color: #6b6b6b;
+  }
+
+  .monto {
+    font-size: 26px;
+    color: #111111;
+  }
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.linea {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.boleta {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f2f2f2;
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #f7d9d5;
+  color: #922b21;
+
+  &.ok {
+    background: #d7eed8;
+    color: #1b5e20;
+  }
+}

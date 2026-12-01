@@ -9,7 +9,10 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "api": "json-server --watch db.json --port 3000",
+    "api:red": "json-server --watch db.json --port 3000 --host 0.0.0.0",
+    "android:preparar": "node scripts/android-preparar.js"
   },
   "private": true,
   "dependencies": {
@@ -22,14 +25,21 @@
     "@angular/platform-browser": "22.2.3",
     "@angular/platform-browser-dynamic": "22.2.3",
     "@angular/router": "22.2.3",
+    "@capacitor-community/sqlite": "8.1.1",
+    "@capacitor/android": "8.6.0",
     "@capacitor/app": "8.1.2",
+    "@capacitor/camera": "8.2.7",
     "@capacitor/core": "8.6.0",
+    "@capacitor/geolocation": "8.2.6",
     "@capacitor/haptics": "8.0.2",
     "@capacitor/keyboard": "8.0.6",
     "@capacitor/status-bar": "8.0.4",
     "@ionic/angular": "^9.0.0",
+    "@ionic/pwa-elements": "^3.4.0",
+    "@ionic/storage-angular": "4.0.0",
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.0",
+    "sql.js": "1.12.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
@@ -42,6 +52,7 @@
     "angular-eslint": "22.6.0",
     "eslint": "^10.10.0",
     "jsdom": "^30.1.0",
+    "json-server": "0.17.4",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.61.0",
     "vitest": "^5.1.0"

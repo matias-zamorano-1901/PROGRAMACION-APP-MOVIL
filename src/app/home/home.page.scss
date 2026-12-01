@@ -109,3 +109,92 @@
   color: #6b6b6b;
   margin-top: 24px;
 }
+
+.sesion {
+  display: block;
+  margin: -6px 0 12px;
+  color: #6b6b6b;
+}
+
+.api {
+  margin-top: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+
+  .api-cab {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .api-cifras {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+
+    div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    strong {
+      font-size: 22px;
+      color: #111111;
+    }
+
+    small {
+      color: #6b6b6b;
+    }
+  }
+
+  .api-lista {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-top: 1px solid #eeeeee;
+      color: #111111;
+
+      small {
+        color: #6b6b6b;
+      }
+    }
+  }
+
+  .nota {
+    color: #6b6b6b;
+    font-size: 12px;
+  }
+
+  .aviso {
+    color: #8a5a00;
+  }
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #e0e0e0;
+  color: #333333;
+
+  &.ok {
+    background: #d7eed8;
+    color: #1b5e20;
+  }
+
+  &.off {
+    background: #f7d9d5;
+    color: #922b21;
+  }
+}

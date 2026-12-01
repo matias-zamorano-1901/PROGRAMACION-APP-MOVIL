@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, viewChild, viewChildren } from '@angular/core';
 import { AnimacionesService } from '../services/animaciones.service';
-import { GastosService } from '../services/gastos.service';
+import { GastosStore } from '../stores/gastos.store';
 
 @Component({
   selector: 'app-resumen',
@@ -8,45 +8,27 @@ import { GastosService } from '../services/gastos.service';
   styleUrls: ['./resumen.page.scss'],
   standalone: false,
 })
-export class ResumenPage implements OnInit {
-  categorias: { nombre: string; emoji: string; total: number; cantidad: number }[] = [];
-  totalGeneral = 0;
-  totalMes = 0;
-  cantidad = 0;
-  nivel = { nombre: '', puntos: 0, siguiente: null as number | null, progreso: 0 };
-  conteo = { huevo: 0, larva: 0, pupa: 0, obrera: 0, reina: 0 };
+export class ResumenPage {
+  private animaciones = inject(AnimacionesService);
+  readonly store = inject(GastosStore);
 
-  constructor(
-    private host: ElementRef<HTMLElement>,
-    private animaciones: AnimacionesService,
-    private cdr: ChangeDetectorRef,
-    public gastos: GastosService,
-  ) {}
+  // Elementos de la vista (ViewChild como señal)
+  private tarjetaNivel = viewChild<ElementRef<HTMLElement>>('tarjetaNivel');
+  private tarjetaTotales = viewChild<ElementRef<HTMLElement>>('tarjetaTotales');
+  private tarjetaHabitantes = viewChild<ElementRef<HTMLElement>>('tarjetaHabitantes');
+  private categorias = viewChildren<ElementRef<HTMLElement>>('categoria');
+  private reina = viewChild<ElementRef<HTMLElement>>('reina');
 
-  ngOnInit(): void {
-    this.actualizar();
-  }
-
-  ionViewWillEnter(): void {
-    this.actualizar();
-    this.cdr.detectChanges();
-  }
-
-  private actualizar(): void {
-    this.categorias = this.gastos.totalPorCategoria();
-    this.totalGeneral = this.gastos.totalGeneral();
-    this.totalMes = this.gastos.totalMes();
-    this.cantidad = this.gastos.todos().length;
-    this.nivel = this.gastos.nivel();
-    this.conteo = this.gastos.contarPorEtapa();
+  /** Los totales se leen directo de las señales del Store: no hace falta "refrescar" a mano. */
+  porcentaje(total: number): number {
+    const general = this.store.totalGeneral();
+    return general > 0 ? total / general : 0;
   }
 
   ionViewDidEnter(): void {
-    this.animaciones.aparecer(this.host.nativeElement.querySelectorAll('.tarjeta'));
-    this.animaciones.rebotar(this.host.nativeElement.querySelector('.reina'));
-  }
-
-  porcentaje(total: number): number {
-    return this.totalGeneral > 0 ? total / this.totalGeneral : 0;
+    this.animaciones.aparecer([
+      this.tarjetaNivel(), this.tarjetaTotales(), ...this.categorias(), this.tarjetaHabitantes(),
+    ]);
+    this.animaciones.rebotar(this.reina());
   }
 }

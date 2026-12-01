@@ -1,10 +1,15 @@
-import { Component, ElementRef } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { NavigationExtras, Router } from '@angular/router';
 import { AnimacionesService } from '../services/animaciones.service';
-import { GastosService } from '../services/gastos.service';
+import { PerfilStore } from '../stores/perfil.store';
+import { SesionStore } from '../stores/sesion.store';
+import {
+  REQUISITOS_CLAVE, contrasenaFuerte, correoValido, primerMensaje,
+} from '../validators/validadores';
 
 /**
- * CUENTAS DE PRUEBA
+ * CUENTAS DE PRUEBA (solo para desarrollo y evaluación).
  */
 const CUENTAS_PRUEBA = [
   { correo: 'hormiga@demo.cl', contrasena: 'Hormiga2026!' },
@@ -17,105 +22,102 @@ const CUENTAS_PRUEBA = [
   standalone: false,
 })
 export class LoginPage {
-  correo = '';
-  contrasena = '';
-  intentado = false;
-  errorCorreo = '';
-  errorContrasena = '';
-  mensajeGeneral = '';
+  private router = inject(Router);
+  private animaciones = inject(AnimacionesService);
+  private sesion = inject(SesionStore);
+  private perfil = inject(PerfilStore);
 
-  
+  // Elementos de la vista (ViewChild como señal): nunca se busca con querySelector
+  private logo = viewChild<ElementRef<HTMLElement>>('logo');
+  private caja = viewChild<ElementRef<HTMLElement>>('caja');
+
   readonly cuentaPrueba = CUENTAS_PRUEBA[0];
+  readonly requisitos = REQUISITOS_CLAVE;
+  readonly mensajeGeneral = signal('');
+  readonly ingresando = signal(false);
 
-  constructor(
-    private router: Router,
-    private host: ElementRef<HTMLElement>,
-    private animaciones: AnimacionesService,
-    private gastos: GastosService,
-  ) {}
+  /**
+   * ESTADOS ESPERADOS del formulario:
+   *  - Inicial: vacío, sin errores, solo el texto de ayuda.
+   *  - Escribiendo: el error aparece de inmediato (se marca "touched" al teclear).
+   *  - Campo válido: borde verde.  Campo inválido: borde rojo + mensaje de la condición que falta.
+   *  - Enviar con errores: se marcan todos los campos y la caja se sacude.
+   */
+  readonly form = new FormGroup({
+    correo: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(100), correoValido()],
+    }),
+    contrasena: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, contrasenaFuerte()],
+    }),
+  });
 
   ionViewWillEnter(): void {
-    this.correo = '';
-    this.contrasena = '';
-    this.intentado = false;
-    this.errorCorreo = '';
-    this.errorContrasena = '';
-    this.mensajeGeneral = '';
+    this.form.reset({ correo: '', contrasena: '' });
+    this.mensajeGeneral.set('');
   }
 
   ionViewDidEnter(): void {
-    this.animaciones.rebotar(this.host.nativeElement.querySelector('.logo'));
+    this.animaciones.rebotar(this.logo());
   }
 
-  ingresar(): void {
-    this.intentado = true;
-    this.mensajeGeneral = '';
-    this.errorCorreo = this.validarCorreo();
-    this.errorContrasena = this.validarContrasena();
+  /** Marca el campo como tocado apenas la persona escribe (validación inmediata). */
+  tocar(campo: 'correo' | 'contrasena'): void {
+    this.form.controls[campo].markAsTouched();
+    this.mensajeGeneral.set('');
+  }
 
-    if (this.errorCorreo || this.errorContrasena) {
-      this.animaciones.sacudir(this.host.nativeElement.querySelector('.caja'));
+  errorCorreo(): string {
+    return primerMensaje(this.form.controls.correo, {
+      required: 'El correo es obligatorio.',
+      maxlength: 'El correo no puede superar los 100 caracteres.',
+      formato: 'Falta un correo con formato válido, por ejemplo nombre@dominio.cl',
+    });
+  }
+
+  errorContrasena(): string {
+    const c = this.form.controls.contrasena;
+    if (c.hasError('required')) return 'La contraseña es obligatoria.';
+    const faltan: string[] = c.getError('clave') ?? [];
+    const textos = this.requisitos.filter(r => faltan.includes(r.id)).map(r => r.texto.toLowerCase());
+    return textos.length ? `Falta: ${textos.join(', ')}.` : '';
+  }
+
+  cumple(id: string): boolean {
+    const r = this.requisitos.find(x => x.id === id);
+    return !!r && r.cumple(this.form.controls.contrasena.value);
+  }
+
+  async ingresar(): Promise<void> {
+    this.mensajeGeneral.set('');
+    this.form.markAllAsTouched();
+
+    if (this.form.invalid) {
+      this.animaciones.sacudir(this.caja());
       return;
     }
 
-    const correo = this.correo.trim().toLowerCase();
+    const { correo, contrasena } = this.form.getRawValue();
+    const correoLimpio = correo.trim().toLowerCase();
 
-    
-    const valida = CUENTAS_PRUEBA.some(c => c.correo === correo && c.contrasena === this.contrasena);
+    const valida = CUENTAS_PRUEBA.some(c => c.correo === correoLimpio && c.contrasena === contrasena);
     if (!valida) {
-      this.mensajeGeneral = 'El correo o la contraseña no coinciden.';
-      this.animaciones.sacudir(this.host.nativeElement.querySelector('.caja'));
+      this.mensajeGeneral.set('El correo o la contraseña no coinciden.');
+      this.animaciones.sacudir(this.caja());
       return;
     }
 
-    this.gastos.usuario = correo;
+    this.ingresando.set(true);
+    await this.sesion.iniciar(correoLimpio);   // guarda la sesión en Storage
+    await this.perfil.hidratar();              // carga el perfil de esta cuenta
+    this.ingresando.set(false);
 
     const extras: NavigationExtras = {
-      state: { correo },
-      replaceUrl: true, 
+      state: { correo: correoLimpio },
+      replaceUrl: true, // el Login no queda en el historial
     };
-    this.router.navigate(['/home'], extras);
-  }
-
-  private validarCorreo(): string {
-    const correo = this.correo.trim().toLowerCase();
-
-    if (correo.length === 0) {
-      return 'El correo es obligatorio.';
-    }
-    if (correo.length > 100) {
-      return 'El correo no puede superar los 100 caracteres.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo) || correo.includes('..')) {
-      return 'Ingresa un correo con formato válido, por ejemplo nombre@dominio.cl';
-    }
-    return '';
-  }
-
-  private validarContrasena(): string {
-    const clave = this.contrasena;
-
-    if (clave.length === 0) {
-      return 'La contraseña es obligatoria.';
-    }
-    if (clave.length < 8 || clave.length > 20) {
-      return 'La contraseña debe tener entre 8 y 20 caracteres.';
-    }
-    if (/\s/.test(clave)) {
-      return 'La contraseña no puede contener espacios.';
-    }
-    if (!/[A-Z]/.test(clave)) {
-      return 'La contraseña debe incluir al menos una mayúscula.';
-    }
-    if (!/[a-z]/.test(clave)) {
-      return 'La contraseña debe incluir al menos una minúscula.';
-    }
-    if (!/[0-9]/.test(clave)) {
-      return 'La contraseña debe incluir al menos un número.';
-    }
-    if (!/[!@#$%&*?]/.test(clave)) {
-      return 'La contraseña debe incluir al menos un símbolo: ! @ # $ % & * ?';
-    }
-    return '';
+    await this.router.navigate(['/home'], extras);
   }
 }

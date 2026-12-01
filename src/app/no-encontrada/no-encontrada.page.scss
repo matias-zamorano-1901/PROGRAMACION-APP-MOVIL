@@ -1,0 +1,43 @@
+.centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin-top: 48px;
+
+  .emoji {
+    font-size: 88px;
+    line-height: 1;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 56px;
+    color: #111111;
+  }
+
+  h2 {
+    margin: 0;
+    color: #111111;
+  }
+
+  p {
+    color: #6b6b6b;
+    margin: 8px 0 0;
+  }
+
+  code {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    background: #f2f2f2;
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: #111111;
+  }
+
+  ion-button {
+    width: 100%;
+    margin-top: 24px;
+  }
+}

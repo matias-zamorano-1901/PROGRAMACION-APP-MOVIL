@@ -1,11 +1,13 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
-import { authGuard } from './guards/auth.guard';
+import { authGuard, sinSesionGuard } from './guards/auth.guard';
+import { gastoResolver } from './guards/gasto.resolver';
 
 const routes: Routes = [
-  // Ruta pública
+  // Ruta pública (si ya hay sesión guardada, se salta directo al Home)
   {
     path: 'login',
+    canActivate: [sinSesionGuard],
     loadChildren: () => import('./login/login.module').then(m => m.LoginPageModule),
   },
 
@@ -31,20 +33,28 @@ const routes: Routes = [
     loadChildren: () => import('./resumen/resumen.module').then(m => m.ResumenPageModule),
   },
   {
+    // Ruta con parámetro + Resolver: busca el gasto en el Store antes de abrir la página
+    path: 'gasto/:id',
+    canActivate: [authGuard],
+    resolve: { gasto: gastoResolver },
+    loadChildren: () => import('./detalle-gasto/detalle-gasto.module').then(m => m.DetalleGastoPageModule),
+  },
+  {
     path: 'perfil',
     canActivate: [authGuard],
     loadChildren: () => import('./perfil/perfil.module').then(m => m.PerfilPageModule),
   },
 
-  // Redirecciones: la app parte en el Login y cualquier ruta desconocida vuelve a él
+  // La app parte en el Login
   {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',
   },
+  // Cualquier otra dirección muestra la página 404 (con botón para volver al Home)
   {
     path: '**',
-    redirectTo: 'login',
+    loadChildren: () => import('./no-encontrada/no-encontrada.module').then(m => m.NoEncontradaPageModule),
   },
 ];
 
